@@ -1,0 +1,1115 @@
+/*=======================================================================================================================
+1. Variablen &>Design- System (Farben &Abstände)
+======================================================================================================================*/
+:root  {
+    /*Farbpalette*/
+    --bg-color: #121214;
+    --surface-color: #1a1a1e;
+    --surface-accent: #26262b;
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0ab;
+    --primary-color: #6366f1; /*Modernes Indigo-Violett füraktive Elemente*/
+    --success-color: #10b981; /*Grün für positive Finanzen & Ziele*/
+    --danger-color: #ef4444; /*Rot für Ausgaben & Löschen*/
+
+    /*Layout & Abstände*/
+    --padding-md: 16px;
+    --border-radius: 16px; /*Schön abgerundete Ecken für die Cards*/
+
+    /*Feste Höhen für die App-Hülle*/
+    --header-height: 80px;
+    --nav-height: 65px;
+}
+
+/*=======================================================================================================================
+2. Global Reset & App-Hülle
+======================================================================================================================*/
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family:  Segoe UI, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+    -webkit-tap-highlight-color: transparent; /*Verhindert baluen Rahmen auf Handys*/
+}
+body {
+    background-color: Var(--bg-color);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    height: 100vh; /*Genau so hoch wie der Smartphone-Bildschirm*/
+    overflow: hidden; /*Verhindert , dass der gesamte Bildschirm wackelt*/
+    overscroll-behavior-y: contain;
+}
+/*=======================================================================================================================
+3. Samartphone Header (Statusleiste & App- Titel)
+======================================================================================================================*/
+header {
+    background-color: var(--surface-color);
+    height: var(--header-height);
+    padding: var(--padding-md);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--surface-accent);
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 10;
+}
+.status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color:  var(--text-secondary);
+}
+.status-icons {
+    display: flex;
+    gap:  8px;
+    align-items: center;
+}
+.status-icons .material-icons {
+    font-size: 16px;
+}
+.app-title-text {
+    font-size: 20px;
+    font-weight: 600;
+}
+/*=======================================================================================================================
+4. Scrollbarer Hauptinhalt & Seiten- Logik
+======================================================================================================================*/
+main {
+    flex: 1;
+    margin-top: var(--header-height);
+    margin-bottom: var(--nav-height);
+    padding: var(--padding-md);
+    padding-bottom:  40px;
+    overflow-y: auto; /*Aktiviert das saubere Scrollen Nur in der Mitte*/
+}
+/*Versteckt inaktive Seiten und zeigt nur die aktive an*/
+.app-page {
+    display: none;
+    flex-direction: column;
+    gap: var(--padding-md);
+    padding-bottom: 30px; /* Sorgt für Abstand unter der letzten Karte im Scollbereich*/
+}
+.app-page.active {
+    display: flex;
+}
+/*=======================================================================================================================
+5. Cards & Hierarchie
+======================================================================================================================*/
+.card {
+    background-color: var(--surface-color);
+    border-radius: var(--border-radius);
+    padding: var(--padding-md);
+    border: 1px solid #16ceafee;
+}
+.card h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.card h2 .material-icons {
+    color: #4dff97;
+    font-size: 20px;
+}
+/*=======================================================================================================================
+6. Formulare ( Eingabefelder &Buttons)
+======================================================================================================================*/
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.input-group label {
+    font-size: 12px;
+    color: #fcfdb0;
+    font-weight: 500;
+}
+input, select {
+    width: 100%;
+    background-color: var(--surface-accent);
+    border: 1px solid transparent;
+    color: var(--text-primary);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+input:focus, select:focus {
+    border-color: var(--primary-color);
+}
+.btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #67fa87;
+    color: #140909;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    transition: all 0.25s ease;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.5);
+    filter: brightness(1.08);
+}
+
+.btn:active {
+    transform: scale(0.96);
+}
+.btn svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.2;
+    color: #07140e;
+    stroke: #0a0efc;
+    transition: transform 0.25s ease;
+}
+.btn:hover svg {
+    transform: translateX(2px) rotate(6deg);
+}
+/*================================================================================================================*/
+/*Einkaufen-Modul: Eingabefeld und  Plus-Button nebeneinander*/
+/*================================================================================================================*/
+.flex-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+.flex-input-group input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1.5px solid#3e4c44;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+/* rahmen lecutet grün auf*/
+.flex-input-group input:focus {
+    border-color: #6ee755;
+    box-shadow: 0 0 0 3px rgb(110, 231, 85, 0.2);
+}
+.flex-input-group .btn {
+width: 100%;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+}
+/*Kategorien & Schlagwörter*/
+.quick-tags-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 15px;
+}
+.tag-category {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.category-label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag-btn {
+    background: #2c2c2c;
+    color: #ccc;
+    border: 1px solid #444;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.tag-btn:hover {
+    background: #3d3d3d;
+    color: #fff;
+}
+/* Bunte Produkt-Chips in der Einkaufliste */
+.shopping-chips-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.shopping-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: 25px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 15px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+}
+
+.shopping-chip button {
+    background: rgba(0,0,0,0.25);
+    border: none;
+    color: #fff;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+}
+
+.shopping-chip button:hover {
+    background: rgba(0,0,0,0.5);
+}
+
+
+
+/*==========================================================================================================================
+7. Spezial-Styles(Finanzen,listen & Checkboxen)
+=========================================================================================================================*/
+.balance-display {
+    font-size: 28px;
+    font-weight: 700;
+}
+.balance-display.positive {color: var(--success-color);}
+.balance-display.negative {color: var(--danger-color);}
+
+/*Listen mit Checkboxen (Einkaufen)*/
+.shopping-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--surface-accent);
+}
+.shopping-item-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.shopping-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--primary-color);
+}
+/*Text durchstreichen, wenn abgehakt*/
+.shopping-item.completed span {
+    text-decoration: line-through;
+    color: var(--text-secondary);
+}
+/*Fortschrittsbalken für Ziele*/
+.goal-preview-header {
+    display: flex;
+    justify-content:  space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+.progress-container {
+    width: 100%;
+    background-color: var(--surface-accent);
+    height: 14px;
+    border-radius: 7px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    width: 0%; /*Startet bei 0% -Wird*/
+    height: 100%;
+    background-color: var(--success-color);
+    transition: width 0.3s ease;
+}
+
+/* ======== Unter Info-Zeile für Gespart & Sparrate ======*/
+.goal-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    width: 100%;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--surface-accent);
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+#view-goal-rate {
+    color: var(--success-color);
+    font-weight: 600;
+}
+.input-group[data-unit] {
+    position: relative;
+}
+.input-group[data-unit] input {
+    padding-right: 75px;
+}
+.input-group[data-unit]::after {
+    content: attr(data-unit);
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    pointer-events: none;
+}
+
+/*================ Erweiterung: Verlauf & Abschlus===============*/
+.hidden {
+    display: none !important;
+}
+.goal-actions {
+    margin-top:  15px;
+}
+.goal-completed-box {
+    margin-top: 15px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid#22c55e;
+    border-radius: 10px;
+    background-color: rgba(34, 197, 94, 0.01);
+}
+.goal-completed-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 12px 0;
+    font-weight: bold;
+    color: #e7e40d;
+}
+/* Neu Farbe & Größe für das Party Icon*/
+.goal-completed-text .material-icons {
+    color: #ffc107;
+    font-size: 28px;
+}
+.goal-completed-box .btn {
+    margin-bottom: 8px;
+}
+.goal-completed-box .btn:last-child {
+    margin-bottom: 0;
+}
+.btn-secondary {
+    background-color: #2c3531 !important; 
+    color: #fff !important;
+    border: 1px solid #c0eb01;
+}
+.goal.history-section {
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid #333;
+}
+.goal-history-title {
+    font-size: 14px;
+    margin: 0 0 10px 0;
+    color: #ccc;
+}
+.goal-history-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 13px;
+}
+.goal-history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #2a2a2a;
+}
+.goal-history-date {
+    color: #888;
+    font-size: 12px;
+    margin-left: 6px;
+}
+.goal-history-amount {
+    color: #22c55e;
+    font-weight: bold;
+}
+/* Oberer Button: Ziel wiederholen*/
+#btn-repeat-goal {
+    background: #231c25;
+    color: #ffffff;
+    border: 1px solid #e5f507;
+
+}
+/* Unterer Button: Neues Ziel erstellen*/
+#btn-new-goal {
+    background: #e3ff7e !important;
+    color: #111403 !important;
+    border: 1px solid #02ffff !important;
+}
+
+/* ========================================================= */
+/* MODERNE EINSTELLUNGEN & BOTTOM SHEETS */
+/* ========================================================= */
+
+/* Profil-Karte oben */
+.settings-profile-card {
+  display: flex;
+  align-items: center;
+  background: #1a1d24;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid #2a2f3a;
+  margin-bottom: 24px;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.profile-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffdd00, #4ade80);
+  color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-info { flex: 1; }
+.profile-info h3 { margin: 0; font-size: 1.1rem; color: #fff; }
+.profile-info p { margin: 3px 0 0; font-size: 0.82rem; color: #4ade80; }
+
+/* Kategorien & Listen */
+.settings-group-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8b949e;
+  margin: 0 0 8px 10px;
+}
+
+.settings-list {
+  background: #1a1d24;
+  border-radius: 18px;
+  border: 1px solid #2a2f3a;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px;
+  border-bottom: 1px solid #252932;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.settings-item:last-child { border-bottom: none; }
+.settings-item:active { background: #242832; }
+
+.item-left { display: flex; align-items: center; gap: 13px; }
+.item-title { display: block; font-size: 0.95rem; color: #f3f4f6; font-weight: 500; }
+.item-sub { display: block; font-size: 0.76rem; color: #9ca3af; margin-top: 1px; }
+.item-arrow { color: #6b7280; font-size: 20px; }
+.text-danger { color: #f87171; }
+
+/* Farbige App-Icons */
+.icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-box .material-icons { font-size: 19px; color: #fff; }
+.icon-box.green { background: #16a34a; }
+.icon-box.yellow { background: #ca8a04; }
+.icon-box.blue { background: #2563eb; }
+.icon-box.purple { background: #9333ea; }
+.icon-box.orange { background: #ea580c; }
+.icon-box.gray { background: #4b5563; }
+.icon-box.red { background: #dc2626; }
+
+/* Benachrichtigungs-Badge */
+.badge-pill {
+  background: #ef4444;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 12px;
+  margin-right: 6px;
+}
+
+/* Kippschalter (iOS Style) */
+.switch { position: relative; display: inline-block; width: 46px; height: 26px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; cursor: pointer; inset: 0;
+  background-color: #374151; transition: .3s; border-radius: 34px;
+}
+.slider:before {
+  position: absolute; content: ""; height: 20px; width: 20px;
+  left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%;
+}
+input:checked + .slider { background-color: #4ade80; }
+input:checked + .slider:before { transform: translateX(20px); }
+
+/* Bottom Sheets (Versteckt sie standardmäßig!) */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  z-index: 998;
+}
+.sheet-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bottom-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: -100%;
+  background: #1a1d24;
+  border-top: 1px solid #303642;
+  border-radius: 24px 24px 0 0;
+  padding: 12px 20px 32px;
+  transition: bottom 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 999;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.bottom-sheet.active {
+  bottom: 0;
+}
+
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  background: #4b5563;
+  border-radius: 4px;
+  margin: 0 auto 16px;
+}
+
+.bottom-sheet h3 { margin: 0 0 14px; color: #fff; font-size: 1.15rem; }
+.sheet-desc { font-size: 0.85rem; color: #9ca3af; margin: -8px 0 16px; }
+
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 12px;
+  background: #ffdd00;
+  color: #111;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.code-display {
+  background: #111318;
+  padding: 12px;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  border: 1px dashed #4ade80;
+  color: #fff;
+}
+
+.app-version { text-align: center; font-size: 0.75rem; color: #6b7280; margin-top: 10px; }
+
+/*======================================================================================================================*/
+/* 7b. Endet das Einstellung & Familien Modul */
+/*=====================================================================================================================*/
+
+/*==========================================================================================================================
+8.Samartphone Navigation Bar (Fest am unteren Rand)
+=========================================================================================================================*/
+nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height: var(--nav-height);
+    background-color: var(--surface-color);
+    border-top: 1px solid var(--surface-accent);
+    display: flex;
+    justify-content:  space-around;
+    align-items: center;
+    z-index: 10;
+}
+.nav-item {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    flex: 1;
+    padding: 8px 0;
+}
+.nav-item .material-icons {
+    font-size: 22px;
+}
+
+.nav-item span:not(.material-icons) {
+    font-size: 10px;
+    font-weight: 500;
+}
+/*Aktiver Menüpunkt leuchtet farbig auf*/
+.nav-item.active {
+    color: var(--primary-color);
+}
+/*=============================================================================================================
+Trennlinie & Wochen-Kochplan
+============================================================================================================*/
+.section-divider {
+    border: none;
+    height: 2px;
+    background: linear-gradient(90deg, transparent,rgba(168, 85, 247, 0.7), transparent);
+    margin: 28px 0;
+}
+.kochplan-section {
+    background: linear-gradient(145deg, rgba(139, 92, 246, 0.14), rgba(88, 28, 135, 0.08));
+    border: 1px solid rgba(168, 85, 247, 0.35);
+    border-left: 5px solid #a855f7;
+    border-radius: 16px;
+    padding: 18px;
+}
+.kochplan-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+.kochplan-header h2 {
+    color: #c084fc;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.kochplan-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(239,68,68,0.15);
+    color: #f87171;
+    border: 1px solid rgba(239,68,68,0.35);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    flex-shrink: 0;
+}
+.kockpln-clear-btn svg {
+    width: 14px;
+    height: 14px;
+}
+.kochplan-clear-btn:hover {
+    background: #ef4444;
+    color: #ffffff; 
+}
+/* Liste der Wochentage*/
+.kochplan-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.kochplan-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background-color: rgba(0,0,0,0.35);
+    padding: 8px 12px;
+    border-radius: 10px;
+}
+
+/* Tages-Badge (Mo-Fr in violett, Sa & So in pink) */
+.kochplan-day {
+    font-size: 12px;
+    font-weight: 800;
+    color: #000000;
+    background-color: #6bd882;
+    padding: 6px 0;
+    border-radius: 6px;
+    text-align: center;
+    min-width: 38px;
+    flex-shrink: 0;
+}
+.kochplan-day-weekend {
+    background-color: #ec4899;
+    color: #ffffff;   
+}
+/* Direktes Eingabefeld pro Tag*/
+.kochplan-input {
+    flex-direction: 1;
+    background: transparent;
+    border: 1px solid transparent;
+    color: #f4f5f3;
+    font-size: 14ox;
+    padding: 6px 8px;
+    border-radius: 6px;
+    outline: none;
+    min-width: 0;
+    transition: border-color 0.2s, background-color 0.2s;   
+}
+.kochplan-input::placeholder {
+    color: rgb(255, 250, 250);
+}
+.kochplan-input:focus {
+    background-color: rgba(242, 248, 158, 0.308);
+    border-color: #60f8d7;
+}
+/* Häkchen-Button ( Speichern) edles Smardgd-Grün*/
+.btn-save-meal {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 8px;
+    background: rgba(16,185,129,0.16);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-save-meal:hover {
+    background: #1f8b62;
+    color: #ffffff ;
+
+}
+/* Mülleimer- Button (Löschen) dezentes koralle- Ror*/
+
+.btn-clear-day,
+.kochplan-row button:last-child {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 8px;
+    background: rgba(244,63,94,0.14);
+    color: #fb7285;
+    border: 1px solid rgb(244,63,94,0.3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.btn-clear-day:hover,
+.kochplan-row button:last-child:hover {
+    background: #f43f5e;
+    color: #ffffff;
+
+}
+/* Icon-Grüße in beiden Button aber anpassen */
+.btn-save-meal svg,
+.btn-clear-day svg,
+.kochplan-row button:last-child svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+}
+/* === Dashboard Upgrade ===*/
+.welcome-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+.welcome-icon {
+    color: #fbbf24;
+    font-size: 26px;
+    background: rgba(251, 191, 36, 0.12);
+    padding: 8px;
+    border-radius: 12px;
+}
+/* Quick Action Leiste */
+.quick-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+}
+.quick-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: rgba(115, 179, 221, 0.7);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #fff;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.2s ease;
+}
+.quick-btn .material-icons {
+    font-size: 16px;
+    color: #f8fc1f;
+}
+.quick-btn:active {
+    transform: scale(0.96);
+    background: rgba(255,2552550,0.14);
+}
+/* 2er- Grid für Finanzen & Ziel*/
+.dash-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.dash-grid-2 .card {
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+/* Karten-Header mit Icon rechts */
+.card-header-icon {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: #9ca3af;
+    font-weight: 600;
+}
+.card-header-icon h2 {
+    margin: 0;
+    font-size: 16px;
+    color: #f9fafb;
+}
+.icon-green  {color: #34d399; font-size: 20px;}
+.icon-amber  {color: #fbbf24; font-size: 20px;}
+.icon-blue   {color: #60a5fa; font-size: 20px;}
+.icon-purple {color: #c084fc; font-size: 20px;}
+
+/*Klick-Feedback für alle Dashborad-Karten*/
+.dash-mini-card, .dash-clickable {
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.2s ease;
+}
+.dash-mini-card:active, .dash-clickable:active {
+    transform: scale(0.98);
+    border-color: rgba(255,255,255, 0.25);
+}
+/*===========================================================================*/
+/* === Finanzen Upgrade ===*/
+.finance-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.summary-box {
+    background: rgba(29, 197, 57, 0.5);
+    border: 1px solid rgb(9, 43, 235) ;
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+}
+.finance-summary-grid .summary-box:nth-child(2) {
+    border: 1px solid #fc0000;
+}
+.highlight-box {
+    background: rgb(29, 197, 57, 0.5);
+    border-color: rgb(233, 213, 213) ;
+}
+.summary-label {
+    display: block;
+    font-size: 14px;
+    color: #ffffff;
+    margin-bottom: 4px;
+}
+.text-green {color: #1cfc08; font-size: 14px;}
+.text-red   {color:#fa0404; font-size: 14px;}
+#fin-balance {color: #e6ff06 !important; font-size: 14px;}
+
+/* Datumsfled im Dark-Mode */
+input[type="date"], select, input {
+    color-scheme: dark;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Button zentrieren */
+#btn-add-transaction {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+}
+
+/* Verlaufs_einträge mit Datum */
+.transaction-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    margin-bottom: 8px;
+    background:  #ffffff;
+    border-radius: 12px;
+    border-left: 4px solid #10b981;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.transaction-item.expense {
+    border-left-color: #dc2626;
+}
+
+.tx-info strong {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 15px;
+    color: #111827;
+}
+
+.tx-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 11px;
+    background: #080d13ee;
+    color: #eff1f7;
+    border: 1px solid #fc1504;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-weight: 700;
+}
+
+.tx-date {
+    font-size: 12px;
+    color: #1f2937;
+    font-weight: 600;
+    margin-top: 4px;
+    display: block;
+
+}
+.tx-badge, .tx-date {
+    filter: contrast(1.2);
+}
+.tx-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-del-tx {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+     width: 26px;
+    height: 26px;
+    padding: 0;
+    line-height: 1;
+    background-color: #68eaf3;
+    color: #dc2626;
+    border: 1px solid #a8a26b;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+}
+.btn-del-tx:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+/* Auswahlfeld und  augeklappte liste  stylen*/
+select {
+    background-color: #26262b;
+    color: #ffffff;
+    border: 1px solid #3666f1;
+    border-radius: 10px;
+    padding: 12px;
+    width: 100%;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+select option {
+    background-color: #1a1a20;
+    color: #ffffff;
+}
+#ptr-indicator {
+  position: fixed;
+  top: -50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 40px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  transition: top 0.2s ease-out;
+}
+
+.ptr-spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid #e0e0e0;
+  border-top-color: #007bff;
+  border-radius: 50%;
+}
+
+#ptr-indicator.loading .ptr-spinner {
+  animation: ptr-spin 0.8s linear infinite;
+}
+
+@keyframes ptr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

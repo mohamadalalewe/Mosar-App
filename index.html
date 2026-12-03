@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Mosar-App</title>
+        <link rel="manifest" href="manifest.json">
+        <link rel="apple-touch-icon" href="icon-512.jpg">
+        <link rel="icon" type="image/jpeg" href="icon-512.jpg">
+        <meta name="theme-color" content="#d1117">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+        <link rel="stylesheet" href="style.css">
+        <script src="https://unpkg.com/lucide@latest"></script>
+        <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+        
+        
+    </head>
+    <body>
+      <!-- LOGIN SPERRBILDSCHIRM FÜR ALLE NUTZER -->
+      <div id="auth-lock-screen" style="position: fixed; inset: 0; background: #0f1115; z-index: 99999; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; color: white; text-align: center;">
+        <h2 style="margin-bottom: 8px; font-size: 24px;">Mosar-App</h2>
+        <p style="color: #9ca3af; font-size: 14px; margin-bottom: 24px; max-width: 300px;">
+          Melde dich an oder erstelle ein neues Konto, um deine Listen zu nutzen.
+        </p>
+        <input type="email" id="lock-email" placeholder="E-Mail-Adresse" style="width: 100%; max-width: 320px; padding: 14px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #2d333f; background: #1c1f26; color: white; font-size: 16px;">
+        <input type="password" id="lock-password" placeholder="Passwort (mind. 6 Zeichen)" style="width: 100%; max-width: 320px; padding: 14px; margin-bottom: 18px; border-radius: 10px; border: 1px solid #2d333f; background: #1c1f26; color: white; font-size: 16px;">
+        <button id="btn-lock-login" style="width: 100%; max-width: 320px; padding: 14px; border-radius: 10px; background: #facc15; color: #000; font-weight: bold; font-size: 16px; border: none; cursor: pointer;">
+          Anmelden / Konto erstellen
+        </button>
+      </div>
+         <!-- Beginnt Smartphone Header Layout-->
+          <header>
+            <div class="status-bar">
+                <span id="phone-time">09:41</span>
+                 <div class="status-icons" style="display:flex; align-items:center; gap:6px;">
+                <span id="phone-wifi" class="material-icons">signal_wifi_4_bar</span>
+                <span id="phone-battery-text" style="font-size:11px; font-weight:600;"></span>
+               <span id="phone-battery" class="material-icons">battery_full</span>
+               </div>
+            </div>
+            <div id="app-title" class="app-title-text">Start</div>
+          </header>
+         <!-- Endet Smartphone Header Layout-->
+          <!--Pull-to-refresh Kreisel-->
+          <div id="ptr-indicator" class="ptr-indicator">
+            <div class="ptr-spinner"></div>
+          </div>
+ <!------------------------------------------------------------------------------------------------------->
+         <!--Hauptinhalt(Scrollbarer Bereich)-->
+         <main>
+            <!--1. Start  modul (Dashboard)-->
+            <section id="page-start" class="app-page active">
+
+                <!--Dynamische Begrüßung-->
+                <div class="card welcome-card">
+                    <div class="welcome-top">
+                        <div>
+                          <h2 id="dash-greeting">Willkommen zurück!</h2>
+                          <p id="dash-date-sub">Hier siehst du deine wichtigsten Alltagsdaten auf einen Blick.</p>
+                        </div>
+                        <span class="material-icons welcome-icon">waving_hand</span>
+                    </div>
+                <!--Schnellzugriff-Buttons-->
+                <div class="quick-actions">
+                    <button class="quick-btn" onclick="openTab(`finanzen`)">
+                        <span class="material-icons">add_circle</span> Ausgabe
+                    </button>
+                     <button class="quick-btn" onclick="openTab(`einkaufen`)">
+                        <span class="material-icons">shopping_cart</span> Einkauf
+                    </button>
+                     <button class="quick-btn" onclick="openTab(`kalender`)">
+                        <span class="material-icons">event</span> Termin
+                    </button>     
+                  </div>
+                </div>
+                    
+               <!--2er-Grid für Finanzen & Ziel -->
+               <div class="dash-grid-2">
+                <div class="card dash-mini-card" onclick="openTab(`finanzen`)">
+                    <div class="card-header-icon">
+                        <span>Finanzen Heute</span>
+                        <span class="material-icons icon-green">account_balance_wallet</span>
+                    </div>
+                    <p id="dash-finances" class="balance-display positive">0,00 €</p>
+                </div>
+
+
+                <div class="card dash-mini-card" onclick="openTab(`ziel`)">
+                    <div class="card-header-icon">
+                        <span>Primäres Ziel</span>
+                        <span class="material-icons icon-amber">track_changes</span>
+                    </div>
+                    <p id="dash-goal-text" class="goal-label">Kein Ziel aktiv</p>
+                    <div class="progress-container">
+                        <div id="dash-goal-progress" class="progress-bar"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Heute auf deem Kochplan (Live-Vorschau)-->
+                   <div class="card dash-clickable" onclick="openTab(`einkaufen`)">
+                    <div class="card-header-icon">
+                        <h2>Heute auf dem Kochplan</h2>
+                        <span class="material-icons icon-blue">restaurant_menu</span>
+                    </div>
+                    <p id="dash-today-meal" class="empty-text">Noch kein Gericht für heute geplant.</p>
+                   </div>
+
+                  <!-- Heutige Termine -->
+                  <div class="card">
+                  <div class="card-header-icon">
+                  <h2>Nächste Termine</h2>  
+                  <span class="material-icons icon-purple" onclick="openTab('kalender')" style="cursor: pointer;">calendar_today</span>
+                 </div>
+                 <div id="dash-calendar-list">
+                 <p class="empty-text">Keine anstehenden Termine für heute.</p>
+                 </div>
+                 <div id="dash-mini-calendar" style="margin-top: 14px;"></div>
+                 </div>
+                  </section>
+             <!--1. Endet  modul (Dashboard)-->
+<!-------------------------------------------------------------------------------------------------------->
+             <!--2.Start Kalender Modul-->
+            <section id="page-kalender" class="app-page">
+                <div class="card">
+                    <h2>Neuen Termin eintragen</h2>
+                    <div class="input-group">
+                        <label for="cal-title">Titel des Termins</label>
+                        <input type="text" id="cal-title" placeholder="z.B. Hausarzt, Werkstatt Kinderarzt">
+                    </div>
+                    <div class="input-group">
+                        <label for="cal-date">Datum & Uhrzeit</label>
+                        <input type="datetime-local" id="cal-date">
+                    </div>
+                    <div class="input-group">
+                        <label for="cal-member">Für wen / Kategorie (frei eintippbar)?</label>
+                        <input type="text" id="cal-member" list="cal-member-suggestions" class="app-input"
+                                placeholder="z.B. Auto, Kind 1, Kind 2, Kind 3, Kind 4...">
+                        <datalist id="cal-member-suggestions">
+                        <option value="Elternteil 1">
+                        <option value="Elternteil 2">
+                        <option value="kind 1">
+                        <option value="kind 2">
+                        <option value="kind 3">
+                        <option value="kind 4">
+                        <option value="Auto">
+                        <option value="Hund">
+                        <option value="Haus">  
+                        </datalist>
+                       
+                    </div>
+                    <button class="btn" id="btn-add-event">Termin speichern</button>
+                </div>
+                <div class="card">
+                    <h2>Anstehend Ereignisse</h2>
+                    <div id="calendar-events-list">
+                        <!--Hier landen die Kalendereinträge-->
+                    </div>
+                </div> 
+            </section> 
+             <!--2.Endet Kalender Modul-->
+<!-------------------------------------------------------------------------------------------------------->
+            <!--3. Beginnt das Einkaufen Modul-->
+            <section id="page-einkaufen" class="app-page">
+
+                <!-- Karte 1:Eingae, Autovervollständigung & Kategorien-->
+                <div class="card">
+                    <h2>Artikel hinzufügen</h2>
+
+                    <!-- Eingabefeld + Button-->
+                    <div class="flex-input-group">
+                        <input type="text" id="todo-input"  list="produkt-vorschlaege" placeholder="Produkt eingeben(z.B M für Milch)...">
+                        <button class="btn" id="btn-add-todo">
+                            <i data-lucide="shopping-cart"></i>
+                            <span>Produkt hinzufügen</span>
+
+                        </button>
+                    </div>
+
+                    <!--wird automatisch durch JavaScript gefüllt-->
+                    <datalist id="produkt-vorschlaege"></datalist>
+
+                     <!--Gruppierte Schlagwörter ( 1-Klick-Auswahk)-->
+                     <button type="button" id="toggle-tags-btn" class="btn-secondary" style="width: 100%; margin-top: 10px;">
+                        ⚡Schnell-Vorschläge anzeigen
+                     </button>
+                    <div class="quick-tags-wrapper" id="quick-tags-wrapper" style="display: none; margin-top: 12px;">
+
+                        <div class="tag-category">
+                            <span class="category-label">🍎 Lebensmittel</span>
+                            <div class="quick-tags">
+                                 <span class="tag-btn" onclick="quickAdd(`Milch`);">+ Milch</span>
+                                 <span class="tag-btn" onclick="quickAdd(`Brot`);">+ Brot</span>
+                                 <span class="tag-btn" onclick="quickAdd(`Käse`);">+ Käse</span>
+                                 <span class="tag-btn" onclick="quickAdd(`Eier`);">+ Eier</span>
+                                 <span class="tag-btn" onclick="quickAdd(`Obst`);">+ Obst</span>
+                                 <span class="tag-btn" onclick="quickAdd(`Gemüse`);">+ Gemüse</span>
+                                 <span class="tag-btn" onclick="quickAdd(`Wasser`);">+ Wasser</span>
+                                 <span class="tag-btn" onclick="quickAdd(`Butter`);">+ Butter</span>
+
+                            </div>
+                        </div>
+
+                        <div class="tag-category">
+                            <span class="category-label">🍼 Baby</span>
+                            <div class="quick-tags">
+                                <span class="tag-btn" onclick="quickAdd(`Windeln`);">+ Windeln</span>
+                                <span class="tag-btn" onclick="quickAdd(`Feuchttücher`);">+ Feuchttücher</span>
+                                <span class="tag-btn" onclick="quickAdd(`Shampoo`);">+ Shampoo</span>
+                                <span class="tag-btn" onclick="quickAdd(`Duschgel`);">+ Duschgel</span>
+                                <span class="tag-btn" onclick="quickAdd(`Zahnpasta`);">+ Zahnpasta</span>
+                                <span class="tag-btn" onclick="quickAdd(`Milchpulver`);">+ Milchpullver</span>
+                                <span class="tag-btn" onclick="quickAdd(`Wundschutzcreme`);">+ Wundschutzcreme</span> 
+                                <span class="tag-btn" onclick="quickAdd(`Zahnbürste`);">+ </span>
+                                <span class="tag-btn" onclick="quickAdd(`Babyöl`);">+ Babyöl</span>
+                                <span class="tag-btn" onclick="quickAdd(`Wikelunterlagen`);">+ Wikelunterlagen</span>
+                                <span class="tag-btn" onclick="quickAdd(`Waschlappen`);">+ Waschlappen</span>
+                                <span class="tag-btn" onclick="quickAdd(`Puder`);">+ Puder</span>
+                                <span class="tag-btn" onclick="quickAdd(`Brei`);">+ Brei</span>
+
+                            </div>
+                        </div>
+
+                          <div class="tag-category">
+                            <span class="category-label">🧹 Haushalt</span>
+                            <div class="quick-tags">
+                                <span class="tag-btn" onclick="quickAdd(`Müllbeutel`);">+ Müllbeutel</span>
+                                <span class="tag-btn" onclick="quickAdd(`Küchenrolle`);">+ Küchenrolle</span>
+                                <span class="tag-btn" onclick="quickAdd(`Waschmittel`);">+ Waschmittel</span>
+                                <span class="tag-btn" onclick="quickAdd(`Spülmittel`);">+ Spülmittel</span>
+                                <span class="tag-btn" onclick="quickAdd(`Zahnpasta`);">+ Zahnpasta</span>
+                                
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                 <!--Karte 2: Aktuelle Einkaufsliste ( Bunte Chips) -->
+                <div class="card">
+                    <h2>Aktuelle Einkaufsliste</h2>
+                    <div id="shopping-list" class="shopping-chips-container"></div>
+                </div>
+                <!--Deutliche Trennlinie zwischen Einkaufsliste und Kochplan-->
+                <hr class="section-divider">
+                <!--Farblich abetrennter Berich für den Kochplan-->
+                <div class="Kochplan-section" id="Wochen-Kochplan">
+                    <div class="Kochplan-header">
+                        <h2><i data-lucide="utensils"></i> Wochen-Kochplan</h2>
+                        <button class="kochplan-clear-btn" id="btn-clear-meals" title="Alle Gerichte löschen">
+                            <i data-lucide="trash-2"></i> Woche leeren
+                        </button>
+                    </div>
+                    <!--Hier werden Wochentage per JavaScript geladen-->
+                    <div id="meal-plan-list" class="kochplan-list"></div>
+                </div>
+            </section>
+             <!--3. Endet das Einkaufen Modul-->
+<!-------------------------------------------------------------------------------------------------------->
+            <!--4. Hier beginnt das Finanzen Modul-->
+             <section id="page-finanzen" class="app-page">
+                
+                <!--3er - Bilanz-Überssicht (Einnahmen,Ausgaben,Überig)-->
+                <div class="finance-summary-grid">
+                    <div class="summary-box">
+                        <span class="summary-label">Einahmen</span>
+                        <strong id="fin-total-in" class="text-green">+0,00 €</strong>
+                    </div>
+                    <div class="summary-box">
+                        <span class="summary-label">Ausgaben</span>
+                        <strong id="fin-total-out" class="text-red">-0,00 €</strong>             
+                    </div>
+                    <div class="summary-box highlight-box">
+                        <span class="summary-label">Übrig</span>
+                        <strong id="fin-balance">0,00 €</strong>
+                    </div>
+                </div>
+
+                <!--Eingabe-Karte-->
+                <div class="card">
+                    <h2>Neue Transaktion</h2>
+                    <div class="input-group">
+                        <label for="fin-desc">Verwendungszweck</label>
+                        <input type="text" id="fin-desc" placeholder="z.B Miete, Gehalt, Supermarkt">
+                    </div>
+                    <div class="input-group">
+                        <label for="fin-amount">Betrag in EUR</label>
+                        <input type="number" id="fin-amount" step="0.01"  placeholder="0.00">
+                    </div>
+                    <div class="input-group">
+                        <label for="fin-type">Kategorie-Typ</label>
+                        <select id="fin-type">
+                            <option value="plus">Einnahme (+)</option>
+                            <option value="minus" selected>Ausgabe (-)</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="fin-date">Datum (Eingang / Ausgang)</label>
+                        <input type="date" id="fin-date">
+                    </div>
+                    <div class="input-group">
+                        <label for="fin-interval">Wiederholung</label>
+                        <select id="fin-interval">
+                            <option value="none" selected>Einmalig (Keine Wiederholung)</option>
+                            <option value="weekly">Wöchentlich</option>
+                            <option value="monthly">Monatlich</option>
+                            <option value="yearly">Jährlich</option>
+                        </select>
+                    </div>
+                    <button class="btn" id="btn-add-transaction">Transaktion buchen</button>
+                </div>
+                <!-- Verlauf nach Tagen-->
+                 <div class="card">
+                    <h2>Verlauf</h2>
+                    <div id="transaction-list">
+                        <p class="empty-text">Noch keine Buchungen vorhanden.</p>
+                    </div>
+                 </div>
+             </section>
+            <!--4. Hier endet das Finanzen Modul-->
+<!-------------------------------------------------------------------------------------------------------->
+<!-- 5. Beginnt Ziel Modul (Goal Tracker) -->
+
+<!-- 5. Endet Ziel Modul (Goal Tracker) -->
+ <!-- 5. Beginnt Ziel Modul (Universeller Goal Tracker) -->
+<section id="page-ziel" class="app-page">
+
+  <!-- OBEN: Aktive Motivations-Bühne mit Ring & Streak -->
+  <div class="card" id="goal-progress-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <div id="goal-streak-badge" style="background: rgba(251, 146, 60, 0.15); border: 1px solid rgba(251, 146, 60, 0.4); color: #fb923c; padding: 5px 10px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; gap: 4px;">
+        🔥 <span id="goal-streak-count">0</span> Tage Streak
+      </div>
+      <button type="button" id="btn-toggle-goal-form" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(110, 231, 183, 0.3); color: #6ee7b7; border-radius: 10px; padding: 6px 10px; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 0.82rem;">
+        <span class="material-icons" style="font-size: 16px;">tune</span> Ziel wechseln
+      </button>
+    </div>
+
+    <!-- Kategorie-Tag & Titel -->
+    <div style="text-align: center; margin-bottom: 10px;">
+      <span id="view-goal-category-badge" style="font-size: 0.8rem; color: #6ee7b7; background: rgba(110, 231, 183, 0.1); padding: 3px 10px; border-radius: 12px;">✨ Persönliches Ziel</span>
+      <h2 id="view-goal-title" style="margin: 8px 0 4px 0; font-size: 1.3rem;">Noch kein Ziel gewählt</h2>
+    </div>
+
+    <!-- Leuchtender Fortschritts-Ring -->
+    <div style="display: flex; justify-content: center; margin: 14px 0;">
+      <div id="goal-ring" style="width: 150px; height: 150px; border-radius: 50%; background: conic-gradient(#6ee7b7 0%, rgba(255,255,255,0.08) 0%); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(110, 231, 183, 0.18); transition: all 0.4s ease;">
+        <div style="width: 122px; height: 122px; border-radius: 50%; background: #11181c; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+          <span id="view-goal-percent" style="font-size: 1.7rem; font-weight: 800; color: #6ee7b7;">0%</span>
+          <span id="view-goal-ring-sub" style="font-size: 0.78rem; color: #94a3b8;">0 / 0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Motivations-Spruch -->
+    <div id="goal-motivation-banner" style="background: rgba(110, 231, 183, 0.08); border: 1px solid rgba(110, 231, 183, 0.25); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; text-align: center;">
+      <span id="goal-motivation-text" style="font-size: 0.9rem; color: #e2e8f0;">Wähle unten eine Kategorie und starte dein Ziel!</span>
+    </div>
+
+    <!-- Versteckter kompatibler Balken & Details für bestehende Logik -->
+    <div class="progress-container large hidden">
+      <div id="view-goal-bar" class="progress-bar success-bar"></div>
+    </div>
+    <div class="goal-details" style="margin-bottom: 12px;">
+      <span id="view-goal-saved">Stand: 0 / 0</span>
+      <span id="view-goal-rate">Etappe: 0</span>
+    </div>
+
+    <!-- Dynamische Schnell-Buttons passend zur Kategorie -->
+    <div id="goal-actions" class="goal-actions ">
+      <div id="goal-quick-buttons" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px;">
+        <!-- Werden per JS passend zur Kategorie gefüllt -->
+      </div>
+      <button type="button" class="btn" id="btn-add-rate">+ Eigenen Fortschritt eintragen</button>
+    </div>
+
+    <!-- 100% Abschluss-Feier -->
+    <div id="goal-completed-box" class="goal-completed-box hidden">
+      <p class="goal-completed-text">
+        <span class="material-icons">celebration</span> Ziel erreicht! Du hast es durchgezogen!
+      </p>
+      <button type="button" class="btn" id="btn-repeat-goal">Ziel wiederholen</button>
+   <div id="goal-quick-buttons" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0;"></div>
+      <button type="button" class="btn btn-secondary" id="btn-new-goal">Neues Ziel wählen</button>
+    </div>
+
+    <!-- Erfolgs-Tagebuch -->
+    <div id="goal-history-section" class="goal-history-section hidden">
+      <h3 class="goal-history-title">Deine Erfolgs-Schritte</h3>
+      <ul id="goal-history-list" class="goal-history-list"></ul>
+    </div>
+  </div>
+
+  <!-- UNTEN: Kategorie-Auswahl & Ziel-Daten -->
+ 
+  <div class="card" id="goal-form-card">
+    <h2>Was ist dein nächstes Ziel?</h2>
+    <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 12px;">Wähle eine Kategorie – alles passt sich automatisch an:</p>
+
+    <!-- Kategorie-Menü -->
+    <div id="goal-category-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px;">
+      <button type="button" class="goal-cat-btn active" data-cat="abnehmen" style="padding: 10px; border-radius: 12px; border: 1px solid #6ee7b7; background: rgba(110, 231, 183, 0.15); color: #fff; text-align: left; cursor: pointer; font-weight: 600;">🏃 Abnehmen</button>
+      <button type="button" class="goal-cat-btn" data-cat="renovieren" style="padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #e2e8f0; text-align: left; cursor: pointer; font-weight: 600;">🏠 Renovieren</button>
+      <button type="button" class="goal-cat-btn" data-cat="auto" style="padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #e2e8f0; text-align: left; cursor: pointer; font-weight: 600;">🚗 Auto kaufen</button>
+      <button type="button" class="goal-cat-btn" data-cat="urlaub" style="padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #e2e8f0; text-align: left; cursor: pointer; font-weight: 600;">✈️ Urlaub machen</button>
+      <button type="button" class="goal-cat-btn" data-cat="gewohnheit" style="padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #e2e8f0; text-align: left; cursor: pointer; font-weight: 600;">🔥 Gewohnheit</button>
+      <button type="button" class="goal-cat-btn" data-cat="eigenes" style="padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: #e2e8f0; text-align: left; cursor: pointer; font-weight: 600;">✨ Eigenes Ziel</button>
+    </div>
+
+    <div class="input-group">
+      <label for="goal-title">Dein konkretes Ziel</label>
+      <input type="text" id="goal-title" value="Wunschgewicht erreichen" placeholder="z.B. 8 kg abnehmen">
+    </div>
+
+    <div class="input-group">
+      <label for="goal-unit">Einheit (z. B. kg, €, Tage, km, %)</label>
+      <input type="text" id="goal-unit" value="kg" placeholder="kg, €, Tage...">
+    </div>
+
+    <div class="input-group" id="group-goal-current" data-unit="kg">
+      <label for="goal-current" id="label-goal-current">Schon geschafft (aktueller Fortschritt)</label>
+      <input type="number" step="0.1" id="goal-current" placeholder="z.B. 1.5">
+    </div>
+
+    <div class="input-group" id="group-goal-target" data-unit="kg">
+      <label for="goal-target" id="label-goal-target">Gesamtziel (wie viel insgesamt?)</label>
+      <input type="number" step="0.1" id="goal-target" placeholder="z.B. 8">
+    </div>
+
+    <div class="input-group">
+      <label for="goal-interval">Rhythmus</label>
+      <select id="goal-interval">
+        <option value="daily">Täglich</option>
+        <option value="weekly">Wöchentlich</option>
+        <option value="monthly">Monatlich</option>
+        <option value="yearly">Jährlich</option>
+      </select>
+    </div>
+
+    <div class="input-group" id="duration-group" data-unit="Wochen">
+      <label for="goal-duration" id="goal-duration-label">In wie vielen Wochen möchtest du das erreichen?</label>
+      <input type="number" id="goal-duration" placeholder="z.B. 12">
+    </div>
+
+    <button type="button" class="btn" id="btn-save-goal">Ziel jetzt starten</button>
+  </div>
+
+</section>
+<!-- 5. Endet Ziel Modul -->
+
+          
+             <!--5.Endet   Ziel Modul(Goal Tracker)-->
+<!-------------------------------------------------------------------------------------------------------->
+
+              <!--6. Beginnt das Einstellungen & Familie Modul-->
+<section id="page-einstellungen" class="app-page">
+
+  <!-- 1. OBERE PROFIL-KARTE -->
+  <div class="settings-profile-card" id="open-profile-sheet">
+    <div class="profile-avatar">
+      <span class="material-icons">person</span>
+    </div>
+    <div class="profile-info">
+      <h3 id="display-profile-name">Dein Name</h3>
+      <p id="display-profile-badge">Modus: Alleine nutzen</p>
+    </div>
+    <span class="material-icons item-arrow">chevron_right</span>
+  </div>
+
+  <!-- 2. KATEGORIE: FAMILIE & SYNC -->
+  <p class="settings-group-title">FAMILIE & GEMEINSAM NUTZEN</p>
+  <div class="settings-list">
+    
+    <!-- Nutzungsmodus umschalten -->
+    <div class="settings-item">
+      <div class="item-left">
+        <div class="icon-box green"><span class="material-icons">group</span></div>
+        <div>
+          <span class="item-title">Paar- / Familienmodus</span>
+          <span class="item-sub" id="mode-status-text">Aus (Nur für mich)</span>
+        </div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle-family-mode">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Partner-Sync öffnen -->
+    <div class="settings-item" data-sheet="sheet-partner">
+      <div class="item-left">
+        <div class="icon-box yellow"><span class="material-icons">sync</span></div>
+        <div>
+          <span class="item-title">Partner-Login & Code</span>
+          <span class="item-sub">Cloud-Sync & Einladungscode</span>
+        </div>
+      </div>
+      <span class="material-icons item-arrow">chevron_right</span>
+    </div>
+
+    <!-- Kinder & Mitglieder öffnen -->
+    <div class="settings-item" data-sheet="sheet-members">
+      <div class="item-left">
+        <div class="icon-box blue"><span class="material-icons">child_care</span></div>
+        <div>
+          <span class="item-title">Kinder & Mitglieder</span>
+          <span class="item-sub" id="member-count-sub">Für Kalender-Termine verwalten</span>
+        </div>
+      </div>
+      <span class="material-icons item-arrow">chevron_right</span>
+    </div>
+
+  </div>
+
+  <!-- 3. KATEGORIE: APP & MITTEILUNGEN -->
+  <p class="settings-group-title">APP-EINSTELLUNGEN</p>
+  <div class="settings-list">
+
+    <!-- Aktivitäten-Verlauf öffnen -->
+    <div class="settings-item" data-sheet="sheet-activities">
+      <div class="item-left">
+        <div class="icon-box purple"><span class="material-icons">notifications</span></div>
+        <div>
+          <span class="item-title">Aktuelle Aktivitäten</span>
+          <span class="item-sub">Letzte Änderungen vom Partner</span>
+        </div>
+      </div>
+      <span class="badge-pill" id="notif-badge">0</span>
+      <span class="material-icons item-arrow">chevron_right</span>
+    </div>
+
+    <!-- Push-Mitteilungen Schalter -->
+    <div class="settings-item">
+      <div class="item-left">
+        <div class="icon-box orange"><span class="material-icons">volume_up</span></div>
+        <span class="item-title">Hinweistöne & Alerts</span>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle-sounds" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+  </div>
+
+  <!-- 4. KATEGORIE: DATEN & SICHERHEIT -->
+  <p class="settings-group-title">DATEN & KONTO</p>
+  <div class="settings-list">
+    <div class="settings-item" id="btn-export-data">
+      <div class="item-left">
+        <div class="icon-box gray"><span class="material-icons">download</span></div>
+        <span class="item-title">Backup speichern (JSON)</span>
+      </div>
+      <span class="material-icons item-arrow">chevron_right</span>
+    </div>
+
+    <div class="settings-item" id="btn-logout">
+      <div class="item-left">
+        <div class="icon-box red"><span class="material-icons">logout</span></div>
+        <span class="item-title text-danger">Abmelden</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="app-version">Mosar-App • Version 1.0</p>
+
+</section>
+
+</main>
+
+<!--6. Endet das Familien-Mitglieder Modul-->
+
+<!--7. Beginnt die Navigation Bar-->
+<nav>
+  <button class="nav-item active" data-page="start" data-title="Start">
+    <span class="material-icons">home</span><span>Start</span>
+  </button>
+  <button class="nav-item" data-page="kalender" data-title="Kalender">
+    <span class="material-icons">calendar_month</span><span>Kalender</span>
+  </button>
+  <button class="nav-item" data-page="einkaufen" data-title="Einkaufen">
+    <span class="material-icons">shopping_cart</span><span>Einkaufen</span>
+  </button>
+  <button class="nav-item" data-page="finanzen" data-title="Finanzen">
+    <span class="material-icons">payments</span><span>Finanzen</span>
+  </button>
+  <button class="nav-item" data-page="ziel" data-title="Ziel">
+    <span class="material-icons">track_changes</span><span>Ziel</span>
+  </button>
+  <button class="nav-item" data-page="einstellungen" data-title="Einstellungen">
+    <span class="material-icons">settings</span><span>Einstellungen</span>
+  </button>
+</nav>
+<!--7. Endet die Navigation Bar-->
+
+<!-- 8. BOTTOM SHEETS (UNTERMENÜS) -->
+<div class="sheet-backdrop" id="sheet-backdrop"></div>
+
+<!-- Sheet 1: Profil bearbeiten -->
+<div class="bottom-sheet" id="sheet-profile">
+  <div class="sheet-handle"></div>
+  <h3>Mein Profil</h3>
+  <div class="input-group">
+    <label for="solo-user-name">Anzeigename</label>
+    <input type="text" id="solo-user-name" placeholder="Dein Name">
+  </div>
+  <button type="button" class="btn-primary" id="btn-save-solo">Speichern</button>
+</div>
+
+<!-- Sheet 2: Partner Login & Code -->
+<div class="bottom-sheet" id="sheet-partner">
+  <div class="sheet-handle"></div>
+  <h3>Partner-Login & Sync</h3>
+  
+  <form id="auth-login-box" autocomplete="on">
+    <div class="input-group">
+      <label for="login-email">E-Mail</label>
+      <input type="email" id="login-email" name="email" autocomplete="email" placeholder="deine@email.de">
+    </div>
+    <div class="input-group">
+      <label for="login-password">Passwort</label>
+      <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="Passwort">
+    </div>
+    <button type="button" class="btn-primary" id="btn-login">Einloggen / Registrieren</button>
+</form>
+
+  <div id="auth-status-box" class="hidden">
+    <p class="status-info">Eingeloggt als: <strong id="logged-in-email"></strong></p>
+    <div class="code-display">
+      <span>Dein Familien-Code:</span>
+      <strong id="display-family-code">FAM-8492</strong>
+    </div>
+    <div class="input-group">
+      <label for="partner-code">Code vom Partner eingeben</label>
+      <input type="text" id="partner-code" placeholder="z.B. FAM-1234">
+    </div>
+    <button type="button" class="btn-primary" id="btn-connect-partner">Mit Partner verbinden</button>
+  </div>
+</div>
+
+<!-- Sheet 3: Kinder & Mitglieder -->
+<div class="bottom-sheet" id="sheet-members">
+  <div class="sheet-handle"></div>
+  <h3>Kinder & Mitglieder</h3>
+  <p class="sheet-desc">Personen ohne eigenen Login für Kalender-Termine.</p>
+  <div class="input-group">
+    <input type="text" id="member-name" placeholder="Name (z.B. Leo, Oma)">
+  </div>
+  <div class="input-group">
+    <select id="member-role">
+      <option value="Kind">Kind</option>
+      <option value="Elternteil">Elternteil</option>
+      <option value="Sonstige">Sonstige</option>
+    </select>
+  </div>
+  <button type="button" class="btn-primary" id="btn-add-member">Hinzufügen</button>
+  <div id="family-member-list" class="member-chips"></div>
+</div>
+
+<!-- Sheet 4: Aktivitäten -->
+<div class="bottom-sheet" id="sheet-activities">
+  <div class="sheet-handle"></div>
+  <h3>Aktuelle Aktivitäten</h3>
+  <div id="activity-feed" class="activity-list">
+    <p class="empty-text">Noch keine neuen Aktivitäten.</p>
+  </div>
+</div>
+
+
+             <!--7. Endet  die Navigation Bar-->
+<!------------------------------------------------------------------------------------------------------------>
+             <!--1.Die Cloud-Bibliotheken( Online-Links)-->
+             <script src="https://gstatic.com:/firebasejs/8.10.1/firebase-app.js"></script>
+             <script src="https://gstatic.com:/firebasejs/8.10.1/firebase-firestore.js"></script>
+             <script src="https://gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+             
+             <!--2. Die Verbindung zu meine Cloud (Muss im HTML stehen)-->
+             <script>
+                 const firebaseConfig = {
+                 apiKey: "AIzaSyC8zbS9fBqoS1o3FepqRyjF-nMYjrOWflI",
+                 authDomain: "mosar-37b25.firebaseapp.com",
+                 projectId: "mosar-37b25",
+                 storageBucket: "mosar-37b25.firebasestorage.app",
+                 messagingSenderId: "813663947519",
+                 appId: "1:813663947519:web:b3c8b774e81bf706045aca",
+                 measurementId: "G-LLVYNLZK7T"
+                };
+
+                firebase.initializeApp(firebaseConfig); 
+                const db = firebase.firestore(); //Macht die Datenbank für meine app-ja verfügbar
+                // Offline-Speicherung aif dem gerät
+                db.enablePersistence().catch((err) => {
+                  console.log("Offline-Speicher Info:",err.code);
+                });
+             </script>
+             <script>
+             if ("serviceWorker" in navigator) {
+             navigator.serviceWorker.register("sw.js");
+              }
+              if ("Notification" in window && Notification.permission === "default") {
+                document.addEventListener("click", () => {
+                  Notification.requestPermission();
+                }, { once: true });
+              }
+            </script>
+            <script src="script.js?v=3"></script>
+
+
+
+            
+    </body>
+</html>
+
+
